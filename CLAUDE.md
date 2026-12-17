@@ -18,7 +18,7 @@ dotnet pack --configuration Release -p:Version=<version> --output .
 
 CI additionally passes `-p:AssemblyVersion` (pinned to the major) and `-p:FileVersion`; see `.github/workflows/publish-nuget.yml`. Stryker leaves a mutated assembly in `bin/`, so rebuild before running `dotnet test --no-build` after it.
 
-Until `Pure.RelationalSchema.Storage.PureQL.Projection.Parameters.Abstractions` is published, restore needs a local feed with it: pack that repo with `dotnet pack -c Release -p:Version=0.1.0-preview.0.2.0 -o <feed>` and run `dotnet restore -s <feed> -s https://api.nuget.org/v3/index.json`. Do not commit a `nuget.config` or the feed; CI fails at restore until the package is on NuGet.org.
+Until `Pure.RelationalSchema.Storage.PureQL.Projection.Parameters.Abstractions` is published, restore needs a local feed with it: pack that repo with `dotnet pack -c Release -p:Version=0.1.0-preview.0.3.0 -o <feed>` and run `dotnet restore -s <feed> -s https://api.nuget.org/v3/index.json`. Do not commit a `nuget.config` or the feed; CI fails at restore until the package is on NuGet.org.
 
 ## Architecture
 
@@ -49,7 +49,7 @@ No record overrides `GetHashCode` or `ToString`: they are the ones the compiler 
 
 Do not use the `Pure.Primitives` `String(IDate)`/`String(ITime)`/`String(IDateTime)` constructors: they write `M/d/yyyy` and `H:m:s.ms.us`, which the projection cannot parse. `Pure.RelationalSchema.Storage.Samples`' `InvariantCellText` is a related precedent, but it drops fractional seconds and has no decimals.
 
-**Dependencies:** the library references only `Pure.Primitives.String.Operations` 1.7.0 (for `ConcatenatedString`) and `Pure.RelationalSchema.Storage.PureQL.Projection.Parameters.Abstractions` 0.1.0-preview.0.2.0 (for `IListParameter`); `Pure.Primitives` 3.7.0 comes transitively through the first and `Pure.Primitives.Abstractions` 4.3.0 through both. Do not add direct references to packages that already come transitively, and do not reference `PureQL.CSharp.Model` or the projection: in XML docs, name their types with `<c>`, not `<see cref>`. Converting a parameter to an `ILiteral` belongs to the code that runs the query (the README shows it).
+**Dependencies:** the library references only `Pure.Primitives.String.Operations` 1.8.0 (for `ConcatenatedString`) and `Pure.RelationalSchema.Storage.PureQL.Projection.Parameters.Abstractions` 0.1.0-preview.0.3.0 (for `IListParameter`); `Pure.Primitives` 3.8.0 comes transitively through the first and `Pure.Primitives.Abstractions` 4.4.0 through both. Do not add direct references to packages that already come transitively, and do not reference `PureQL.CSharp.Model` or the projection: in XML docs, name their types with `<c>`, not `<see cref>`. Converting a parameter to an `ILiteral` belongs to the code that runs the query (the README shows it).
 
 **Testing:** the tests mirror the folders (`Parameter/`, `ListParameter/`, `ParameterType/`), one test record per library record.
 
