@@ -246,7 +246,7 @@ The examples were compiled against `Pure.RelationalSchema.Storage.PureQL.Project
 ## Dependencies
 
 - [`Pure.RelationalSchema.Storage.PureQL.Projection.Parameters.Abstractions`](https://github.com/kudima03/Pure.RelationalSchema.Storage.PureQL.Projection.Parameters.Abstractions) — `IParameter`, `IListParameter` and `IParameterType`
-- [`Pure.Primitives.String.Operations`](https://github.com/kudima03/Pure.Primitives.String.Operations/tree/1.7.0) — `ConcatenatedString`; brings in [`Pure.Primitives`](https://github.com/kudima03/Pure.Primitives/tree/3.7.0) 3.7.0 (`String`, `EmptyString`, `True` and `False`) and `Pure.Primitives.Abstractions` 4.3.0
+- [`Pure.Primitives.String.Operations`](https://github.com/kudima03/Pure.Primitives.String.Operations/tree/1.8.0) — `ConcatenatedString`; brings in [`Pure.Primitives`](https://github.com/kudima03/Pure.Primitives/tree/3.8.0) 3.8.0 (`String`, `EmptyString`, `True` and `False`) and `Pure.Primitives.Abstractions` 4.4.0
 
 ## Target Frameworks
 
