@@ -22,7 +22,7 @@ Until `Pure.RelationalSchema.Storage.PureQL.Projection.Parameters.Abstractions` 
 
 ## Architecture
 
-This package implements `Pure.RelationalSchema.Storage.PureQL.Projection.Parameters.Abstractions`: one `sealed record` per PureQL literal (`PureQL.CSharp.Model.Literals.LiteralInteger` … `LiteralUuidNullable`) and per list literal (`PureQL.CSharp.Model.Lists.ListLiteralInteger` … `ListLiteralUuid`), so a query parameter can be built from Pure primitives and turned into a literal by the code that runs the query. It has no public abstractions of its own.
+This package implements `Pure.RelationalSchema.Storage.PureQL.Projection.Parameters.Abstractions`: one `sealed record` per PureQL literal (`PureQL.CSharp.Model.Literals.LiteralInteger` … `LiteralUuidNullable`) and per list literal (`PureQL.CSharp.Model.Lists.ListLiteralInteger` … `ListLiteralUuid`), so a query parameter can be built from Pure primitives and handed to the projection as it is. It has no public abstractions of its own.
 
 **Records:** one folder and namespace per abstraction, like `Pure.RelationalSchema` (`.Column`, `.ColumnType`):
 
@@ -49,7 +49,7 @@ No record overrides `GetHashCode` or `ToString`: they are the ones the compiler 
 
 Do not use the `Pure.Primitives` `String(IDate)`/`String(ITime)`/`String(IDateTime)` constructors: they write `M/d/yyyy` and `H:m:s.ms.us`, which the projection cannot parse. `Pure.RelationalSchema.Storage.Samples`' `InvariantCellText` is a related precedent, but it drops fractional seconds and has no decimals.
 
-**Dependencies:** the library references only `Pure.Primitives.String.Operations` 1.8.0 (for `ConcatenatedString`) and `Pure.RelationalSchema.Storage.PureQL.Projection.Parameters.Abstractions` 0.1.0-preview.0.3.0 (for `IListParameter`); `Pure.Primitives` 3.8.0 comes transitively through the first and `Pure.Primitives.Abstractions` 4.4.0 through both. Do not add direct references to packages that already come transitively, and do not reference `PureQL.CSharp.Model` or the projection: in XML docs, name their types with `<c>`, not `<see cref>`. Converting a parameter to an `ILiteral` belongs to the code that runs the query (the README shows it).
+**Dependencies:** the library references only `Pure.Primitives.String.Operations` 1.8.0 (for `ConcatenatedString`) and `Pure.RelationalSchema.Storage.PureQL.Projection.Parameters.Abstractions` 0.1.0-preview.0.3.0 (for `IListParameter`); `Pure.Primitives` 3.8.0 comes transitively through the first and `Pure.Primitives.Abstractions` 4.4.0 through both. Do not add direct references to packages that already come transitively, and do not reference `PureQL.CSharp.Model` or the projection: in XML docs, name their types with `<c>`, not `<see cref>`. There is no conversion to an `ILiteral`: the projection takes an `IReadOnlyDictionary<string, IParameter>` and parses and evaluates the parameters itself.
 
 **Testing:** the tests mirror the folders (`Parameter/`, `ListParameter/`, `ParameterType/`), one test record per library record.
 
