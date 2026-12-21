@@ -74,7 +74,7 @@ A report for the last ten days needs a date relative to when the query runs, not
 | `TimeOffsetParameter(hours, minutes, seconds)`, `(minutes, seconds)`, `(seconds)` | `TimeParameterType` | `time` | `now-30m` for `(-30, 0)` |
 | `DateTimeOffsetParameter(years, months, days, hours, minutes, seconds)`, `(months, …, seconds)`, `(days, hours, minutes, seconds)`, `(hours, minutes, seconds)`, `(minutes, seconds)`, `(seconds)` | `DateTimeParameterType` | `datetime` | `now-7d` for `(-7, 0, 0, 0)`, `now-2h` for `(-2, 0, 0)` |
 
-Every part is an `INumber<long>`, negative to go back. The date math is `now`, then each part that is not zero as its sign, its invariant number and its unit, in the order of the constructor: `y` (years), `M` (months), `d` (days), `h` (hours), `m` (minutes) and `s` (seconds). It is `now` when every part is zero. The parts must not mix signs: `DateOffsetParameter(new Long(-1), new Long(60))`, which would be `-1M+60d`, throws `ArgumentException` when its `Value` is read. The parts are read then too, not when the parameter is built.
+Every part is a 64-bit amount, an `INumber<long>`, negative to go back; the evaluated date or datetime must fall within years 0001 to 9999. The date math is `now`, then each part that is not zero as its sign, its invariant number and its unit, in the order of the constructor: `y` (years), `M` (months), `d` (days), `h` (hours), `m` (minutes) and `s` (seconds). It is `now` when every part is zero. The parts must not mix signs: `DateOffsetParameter(new Long(-1), new Long(60))`, which would be `-1M+60d`, throws `ArgumentException` when its `Value` is read. The parts are read then too, not when the parameter is built.
 
 For example, on Thursday 2026-10-29 at 08:30 UTC:
 
