@@ -18,8 +18,6 @@ dotnet pack --configuration Release -p:Version=<version> --output .
 
 CI additionally passes `-p:AssemblyVersion` (pinned to the major) and `-p:FileVersion`; see `.github/workflows/publish-nuget.yml`. Stryker leaves a mutated assembly in `bin/`, so rebuild before running `dotnet test --no-build` after it.
 
-Until `Pure.RelationalSchema.Storage.PureQL.Projection.Parameters.Abstractions` is published, restore needs a local feed with it: pack that repo with `dotnet pack -c Release -p:Version=0.1.0-preview.0.3.0 -o <feed>` and run `dotnet restore -s <feed> -s https://api.nuget.org/v3/index.json`. Do not commit a `nuget.config` or the feed; CI fails at restore until the package is on NuGet.org.
-
 ## Architecture
 
 This package implements `Pure.RelationalSchema.Storage.PureQL.Projection.Parameters.Abstractions`: one `sealed record` per PureQL literal (`PureQL.CSharp.Model.Literals.LiteralInteger` … `LiteralUuidNullable`) and per list literal (`PureQL.CSharp.Model.Lists.ListLiteralInteger` … `ListLiteralUuid`), so a query parameter can be built from Pure primitives and handed to the projection as it is. It has no public abstractions of its own.
@@ -35,7 +33,7 @@ This package implements `Pure.RelationalSchema.Storage.PureQL.Projection.Paramet
 - `ListText` (internal): the `Value` of a list parameter, informational since the projection reads `Items`: a JSON array of the items' `Value` texts, each as a JSON string (`["paid","shipped"]`, `[]` for an empty list). It holds a `Lazy<string>` like `CellText`, so the items are read on the first read of the text, once. It writes with `Utf8JsonWriter` and `JavaScriptEncoder.UnsafeRelaxedJsonEscaping`, never the reflection-based `JsonSerializer` (AOT): `\"`, `\\` and the short escapes, `\uXXXX` for other control characters, characters outside the Basic Multilingual Plane and a few invisible ones, the rest as is; a lone surrogate becomes U+FFFD. The writer is disposed, which flushes it, in its own method rather than flushed explicitly, so no `Flush()` statement mutant survives.
 - `CellText` (internal): the `IString` of a non-string value. Like `Pure.Primitives.String.String`, it holds a `Lazy<string>` over the abstraction, so a constructor never reads the value; it is read on the first `TextValue` or enumeration and kept. A `StringParameter`'s value is the given `IString` itself.
 
-No record overrides `GetHashCode` or `ToString`: they are the ones the compiler generates for a record. Do not add overrides that throw.
+No record overrides `Equals`, `GetHashCode` or `ToString`: they are the ones the compiler generates for a record. Do not add overrides that throw. The generated ones still throw `NotSupportedException` through the `Pure.Primitives` values a record holds (`Equals` since `Pure.Primitives` 4.0.0), except that `Equals` is true for the same instance; tests compare texts, never records.
 
 **The cell text contract:** except for the current and offset parameters, `Value` must be exactly what the projection writes for a result cell (`CellText.cs` in `Pure.RelationalSchema.Storage.PureQL.Projection`) and what its `StoredColumn.cs` parses back with `InvariantCulture`. If the projection changes the format, change `CellText` here, its tests, the README and the Abstractions' XML docs together.
 
@@ -47,9 +45,9 @@ No record overrides `GetHashCode` or `ToString`: they are the ones the compiler 
 - uuid: `Guid.ToString("D")`, lower case. Its `// Stryker disable once String` is there because the empty-format mutant is the same `D` format.
 - typed null: the empty string
 
-Do not use the `Pure.Primitives` `String(IDate)`/`String(ITime)`/`String(IDateTime)` constructors: they write `M/d/yyyy` and `H:m:s.ms.us`, which the projection cannot parse. `Pure.RelationalSchema.Storage.Samples`' `InvariantCellText` is a related precedent, but it drops fractional seconds and has no decimals.
+Do not use the `Pure.Primitives` `String(IDate)`/`String(ITime)`/`String(IDateTime)` constructors: they write `M/d/yyyy` and, since `Pure.Primitives` 4.0.0, `HH:mm:ss.fffffffff`, not the cell text the projection writes. `Pure.RelationalSchema.Storage.Samples`' `InvariantCellText` is a related precedent, but it drops fractional seconds and has no decimals.
 
-**Dependencies:** the library references only `Pure.Primitives.String.Operations` 1.8.0 (for `ConcatenatedString`) and `Pure.RelationalSchema.Storage.PureQL.Projection.Parameters.Abstractions` 0.1.0-preview.0.3.0 (for `IListParameter`); `Pure.Primitives` 3.8.0 comes transitively through the first and `Pure.Primitives.Abstractions` 4.4.0 through both. Do not add direct references to packages that already come transitively, and do not reference `PureQL.CSharp.Model` or the projection: in XML docs, name their types with `<c>`, not `<see cref>`. There is no conversion to an `ILiteral`: the projection takes an `IReadOnlyDictionary<string, IParameter>` and parses and evaluates the parameters itself.
+**Dependencies:** the library references only `Pure.Primitives.String.Operations` 2.0.0 (for `ConcatenatedString`) and `Pure.RelationalSchema.Storage.PureQL.Projection.Parameters.Abstractions` 0.1.0-preview.0.3.0 (for `IListParameter`); `Pure.Primitives` 4.1.0 comes transitively through the first and `Pure.Primitives.Abstractions` 4.4.0 through both. Do not add direct references to packages that already come transitively, and do not reference `PureQL.CSharp.Model` or the projection: in XML docs, name their types with `<c>`, not `<see cref>`. There is no conversion to an `ILiteral`: the projection takes an `IReadOnlyDictionary<string, IParameter>` and parses and evaluates the parameters itself.
 
 **Testing:** the tests mirror the folders (`Parameter/`, `ListParameter/`, `ParameterType/`), one test record per library record.
 

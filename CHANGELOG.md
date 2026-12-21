@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** `Pure.Primitives.String.Operations` 2.0.0, which brings in `Pure.Primitives` 4.1.0 instead of 3.8.0. `Equals` of every record now throws `NotSupportedException` unless both sides are the same instance: the generated `Equals` compares the `Pure.Primitives` values the record holds, and their `Equals` throws since `Pure.Primitives` 4.0.0, as their `GetHashCode` and `ToString` already did. Compare the `Type.Name`, `Type.Nullable` and `Value` texts instead. The value texts do not change.
+- The README states that every part of an offset parameter is a 64-bit amount and that the evaluated date or datetime must fall within years 0001 to 9999 (#26).
+
 ## [0.1.0-preview.0.4.0] - 2026-11-11
 
 ### Added

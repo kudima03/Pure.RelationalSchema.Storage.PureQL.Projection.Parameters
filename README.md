@@ -74,7 +74,7 @@ A report for the last ten days needs a date relative to when the query runs, not
 | `TimeOffsetParameter(hours, minutes, seconds)`, `(minutes, seconds)`, `(seconds)` | `TimeParameterType` | `time` | `now-30m` for `(-30, 0)` |
 | `DateTimeOffsetParameter(years, months, days, hours, minutes, seconds)`, `(months, …, seconds)`, `(days, hours, minutes, seconds)`, `(hours, minutes, seconds)`, `(minutes, seconds)`, `(seconds)` | `DateTimeParameterType` | `datetime` | `now-7d` for `(-7, 0, 0, 0)`, `now-2h` for `(-2, 0, 0)` |
 
-Every part is an `INumber<long>`, negative to go back. The date math is `now`, then each part that is not zero as its sign, its invariant number and its unit, in the order of the constructor: `y` (years), `M` (months), `d` (days), `h` (hours), `m` (minutes) and `s` (seconds). It is `now` when every part is zero. The parts must not mix signs: `DateOffsetParameter(new Long(-1), new Long(60))`, which would be `-1M+60d`, throws `ArgumentException` when its `Value` is read. The parts are read then too, not when the parameter is built.
+Every part is a 64-bit amount, an `INumber<long>`, negative to go back; the evaluated date or datetime must fall within years 0001 to 9999. The date math is `now`, then each part that is not zero as its sign, its invariant number and its unit, in the order of the constructor: `y` (years), `M` (months), `d` (days), `h` (hours), `m` (minutes) and `s` (seconds). It is `now` when every part is zero. The parts must not mix signs: `DateOffsetParameter(new Long(-1), new Long(60))`, which would be `-1M+60d`, throws `ArgumentException` when its `Value` is read. The parts are read then too, not when the parameter is built.
 
 For example, on Thursday 2026-10-29 at 08:30 UTC:
 
@@ -103,9 +103,9 @@ A report for the last seven days is `orders.ordered_at >= :from AND orders.order
 
 `Items` holds one scalar parameter per value, in order: an `IntegerListParameter`'s items are `IntegerParameter`s, with the same text. A PureQL list holds no `null`, so no item is a typed null. A list may be empty and may repeat a value. The given sequence is not copied: each enumeration of `Items` enumerates it again, and `Value` enumerates it once, on its first read.
 
-The `Pure.Primitives` constructors that turn an `IDate`, `ITime` or `IDateTime` into a `String` write another format (`10/29/2026`, `8:30:0.250.0`), which the projection cannot parse. This package does not use them.
+The `Pure.Primitives` constructors that turn an `IDate`, `ITime` or `IDateTime` into a `String` write another format (`10/29/2026`, `08:30:00.250000000`), not the text the projection writes for a cell. This package does not use them.
 
-`Equals`, `GetHashCode` and `ToString` of every record are those the compiler generates for a record.
+`Equals`, `GetHashCode` and `ToString` of every record are those the compiler generates for a record. They compare, hash and print the `Pure.Primitives` values the record holds, which throw `NotSupportedException`, so they throw too: `Equals` is true only for the same instance. Compare the `Type.Name`, `Type.Nullable` and `Value` texts instead.
 
 ## Usage
 
@@ -191,7 +191,7 @@ The examples were compiled against `Pure.RelationalSchema.Storage.PureQL.Project
 ## Dependencies
 
 - [`Pure.RelationalSchema.Storage.PureQL.Projection.Parameters.Abstractions`](https://github.com/kudima03/Pure.RelationalSchema.Storage.PureQL.Projection.Parameters.Abstractions) — `IParameter`, `IListParameter` and `IParameterType`
-- [`Pure.Primitives.String.Operations`](https://github.com/kudima03/Pure.Primitives.String.Operations/tree/1.8.0) — `ConcatenatedString`; brings in [`Pure.Primitives`](https://github.com/kudima03/Pure.Primitives/tree/3.8.0) 3.8.0 (`String`, `EmptyString`, `True` and `False`) and `Pure.Primitives.Abstractions` 4.4.0
+- [`Pure.Primitives.String.Operations`](https://github.com/kudima03/Pure.Primitives.String.Operations/tree/2.0.0) — `ConcatenatedString`; brings in [`Pure.Primitives`](https://github.com/kudima03/Pure.Primitives/tree/4.1.0) 4.1.0 (`String`, `EmptyString`, `True` and `False`) and `Pure.Primitives.Abstractions` 4.4.0
 
 ## Target Frameworks
 
